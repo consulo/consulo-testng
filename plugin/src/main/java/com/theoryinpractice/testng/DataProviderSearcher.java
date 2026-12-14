@@ -24,13 +24,11 @@ import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiNameValuePair;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.search.UsageSearchContext;
 import consulo.project.util.query.QueryExecutorBase;
 import consulo.util.lang.StringUtil;
 import jakarta.annotation.Nonnull;
-import org.jetbrains.annotations.NotNull;
 import org.testng.annotations.DataProvider;
 
 import java.util.function.Predicate;
