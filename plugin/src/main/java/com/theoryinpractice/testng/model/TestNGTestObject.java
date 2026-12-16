@@ -8,9 +8,7 @@ import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.psi.*;
 import com.theoryinpractice.testng.configuration.TestNGConfiguration;
 import com.theoryinpractice.testng.util.TestNGUtil;
-import consulo.application.ApplicationManager;
 import consulo.application.ReadAction;
-import consulo.application.util.function.Computable;
 import consulo.execution.CantRunException;
 import consulo.execution.RuntimeConfigurationException;
 import consulo.execution.test.SourceScope;
@@ -30,7 +28,6 @@ import java.util.*;
 
 public abstract class TestNGTestObject
 {
-
 	public static final String[] GROUPS_CONFIGURATION = {
 			BeforeGroups.class.getName(),
 			AfterGroups.class.getName()
@@ -172,8 +169,7 @@ public abstract class TestNGTestObject
 			final Set<PsiMember> membersToCheckNow,
 			final PsiClass... classes)
 	{
-		ApplicationManager.getApplication().runReadAction(() ->
-		{
+		ReadAction.run(() -> {
 			final Project project = classes[0].getProject();
 			final PsiClass testAnnotation = JavaPsiFacade.getInstance(project).findClass(annotationFqn, GlobalSearchScope.allScope(project));
 			if(testAnnotation == null)
@@ -215,14 +211,7 @@ public abstract class TestNGTestObject
 			final Set<PsiClass> containingClasses = new LinkedHashSet<>();
 			for(final PsiMethod method : methods)
 			{
-				containingClasses.add(ApplicationManager.getApplication().runReadAction(new Computable<PsiClass>()
-				{
-					@Override
-					public PsiClass compute()
-					{
-						return method.getContainingClass();
-					}
-				}));
+				containingClasses.add(ReadAction.compute(method::getContainingClass));
 			}
 			psiClasses = containingClasses.toArray(PsiClass.EMPTY_ARRAY);
 		}
@@ -233,13 +222,12 @@ public abstract class TestNGTestObject
 		for(final PsiClass containingClass : psiClasses)
 		{
 			final Set<String> testMethodDependencies = new LinkedHashSet<>();
-			final HashMap<String, Collection<String>> valuesMap = new HashMap<>();
+			Map<String, Collection<String>> valuesMap = new HashMap<>();
 			valuesMap.put("dependsOnMethods", testMethodDependencies);
 			TestNGUtil.collectAnnotationValues(valuesMap, methods, containingClass);
 			if(!testMethodDependencies.isEmpty())
 			{
-				ApplicationManager.getApplication().runReadAction(() ->
-				{
+				ReadAction.run(() -> {
 					final Project project = containingClass.getProject();
 					final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
 					for(String dependency : testMethodDependencies)
@@ -283,7 +271,7 @@ public abstract class TestNGTestObject
 	private static boolean appendMember(final PsiMember psiMember, final Set<PsiMember> underConsideration, final Map<PsiClass, Map<PsiMethod, List<String>>> results)
 	{
 		boolean result = false;
-		final PsiClass psiClass = psiMember instanceof PsiClass ? ((PsiClass) psiMember) : psiMember.getContainingClass();
+		final PsiClass psiClass = psiMember instanceof PsiClass с ? с : psiMember.getContainingClass();
 		Map<PsiMethod, List<String>> psiMethods = results.get(psiClass);
 		if(psiMethods == null)
 		{
@@ -294,9 +282,9 @@ public abstract class TestNGTestObject
 				result = underConsideration.add(psiMember);
 			}
 		}
-		if(psiMember instanceof PsiMethod)
+		if(psiMember instanceof PsiMethod method)
 		{
-			final boolean add = psiMethods.put((PsiMethod) psiMember, Collections.emptyList()) != null;
+			final boolean add = psiMethods.put(method, Collections.emptyList()) != null;
 			if(add)
 			{
 				return underConsideration.add(psiMember);
@@ -309,7 +297,7 @@ public abstract class TestNGTestObject
 	@NotNull
 	protected GlobalSearchScope getSearchScope()
 	{
-				final Module module = myConfig.getConfigurationModule().getModule();
+		final Module module = myConfig.getConfigurationModule().getModule();
 		if(myConfig.getOptions().getTestObject().equals(TestType.PACKAGE.getType()))
 		{
 			SourceScope scope = myConfig.getTestSearchScope().getSourceScope(myConfig);
