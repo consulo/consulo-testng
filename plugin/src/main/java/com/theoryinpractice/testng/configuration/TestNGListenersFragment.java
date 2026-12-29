@@ -42,6 +42,7 @@ import consulo.ui.ex.toolbar.EditAction;
 import consulo.ui.ex.toolbar.ToolbarDecoratorBuilderFactory;
 import consulo.ui.ex.toolbar.UpMoveAction;
 import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.LabeledLayoutStyle;
 import consulo.ui.model.FlatDataModel;
 import consulo.ui.model.MutableFlatDataModel;
 import consulo.util.lang.StringUtil;
@@ -96,7 +97,11 @@ class TestNGListenersFragment implements RunConfigurationFragment<TestNGConfigur
             .disableAction(UpMoveAction.class)
             .disableAction(DownMoveAction.class)
             .build();
-        LabeledLayout layoutComponent = LabeledLayout.create(TestNGLocalize.testngConfigurationListenersPane(), panel);
+        LabeledLayout layoutComponent = LabeledLayout.create(
+            TestNGLocalize.testngConfigurationListenersPane(),
+            panel,
+            LabeledLayoutStyle.NO_INDENT
+        );
 
         return new RunConfigurationFragmentEditor<>() {
             @RequiredUIAccess
