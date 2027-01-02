@@ -131,7 +131,7 @@ public class TestNGFramework extends JavaTestFramework
 					"annotated as @BeforeMethod.", CommonBundle.getWarningTitle(), "Annotate", "Create new method", Messages.getWarningIcon());
 			if(exit == Messages.YES)
 			{
-				new AddAnnotationFix(BeforeMethod.class.getName(), inClass).invoke(inClass.getProject(), null, inClass.getContainingFile());
+				new AddAnnotationFix(BeforeMethod.class.getName(), inClass).applyFix();
 				return inClass;
 			}
 			else if(exit == Messages.NO)
